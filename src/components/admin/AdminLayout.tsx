@@ -110,7 +110,7 @@ export function AdminLayout({ children, title }: AdminLayoutProps) {
         <button onClick={() => setSidebarOpen(true)} className="text-primary-foreground p-1">
           <Menu className="h-6 w-6" />
         </button>
-        <img src={logoWhite} alt="Digitale" className="h-7" />
+        <a href="https://digitaletextil.com.br/" target="_blank" rel="noopener noreferrer" aria-label="Acessar site Digitale Têxtil em nova aba" title="Acessar site Digitale Têxtil" className="inline-flex items-center shrink-0"><img src={logoWhite} alt="Digitale" className="h-7" /></a>
         <div className="w-6" />
       </header>
 
@@ -122,9 +122,9 @@ export function AdminLayout({ children, title }: AdminLayoutProps) {
         )}
       >
         <div className="flex flex-col h-full">
-          {/* Logo */}
+          {/* Logo - DIGITALE_ADMIN_LOGO_LINK_V1 */}
           <div className="h-16 lg:h-20 flex items-center justify-between px-4 lg:px-6 border-b border-primary-foreground/10">
-            <img src={logoWhite} alt="Digitale" className="h-8 lg:h-10" />
+            <a href="https://digitaletextil.com.br/" target="_blank" rel="noopener noreferrer" aria-label="Acessar site Digitale Têxtil em nova aba" title="Acessar site Digitale Têxtil" className="inline-flex items-center shrink-0"><img src={logoWhite} alt="Digitale" className="h-8 lg:h-10" /></a>
             <button
               onClick={() => setSidebarOpen(false)}
               className="lg:hidden text-primary-foreground/70 hover:text-primary-foreground p-1"
