@@ -18,6 +18,7 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.segments": "SEGMENTOS",
     "nav.sustainability": "SUSTENTABILIDADE",
     "nav.blog": "BLOG",
+    "nav.articles": "MATÉRIAS",
     "nav.contact": "FALE CONOSCO",
     
     // Products Section
@@ -335,6 +336,7 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.segments": "SEGMENTOS",
     "nav.sustainability": "SOSTENIBILIDAD",
     "nav.blog": "BLOG",
+    "nav.articles": "ARTÍCULOS",
     "nav.contact": "CONTACTO",
     
     // Products Section
@@ -651,6 +653,7 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.segments": "SEGMENTS",
     "nav.sustainability": "SUSTAINABILITY",
     "nav.blog": "BLOG",
+    "nav.articles": "ARTICLES",
     "nav.contact": "CONTACT US",
     
     // Products Section

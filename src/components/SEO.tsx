@@ -6,6 +6,7 @@ interface SEOProps {
   description: string;
   keywords?: string;
   image?: string;
+  noindex?: boolean;
 }
 
 const SITE_NAME = "Digitale Têxtil";
@@ -34,7 +35,7 @@ function setLink(rel: string, href: string) {
   el.setAttribute("href", href);
 }
 
-export function SEO({ title, description, keywords, image }: SEOProps) {
+export function SEO({ title, description, keywords, image, noindex = false }: SEOProps) {
   const location = useLocation();
 
   useEffect(() => {
@@ -43,6 +44,14 @@ export function SEO({ title, description, keywords, image }: SEOProps) {
     const img = image || DEFAULT_IMAGE;
 
     document.title = fullTitle;
+
+    const previousRobots = document.head.querySelector(
+      'meta[name="robots"]'
+    )?.getAttribute("content");
+
+    if (noindex) {
+      setMeta("name", "robots", "noindex, follow");
+    }
     setMeta("name", "description", description);
     if (keywords) setMeta("name", "keywords", keywords);
 
@@ -60,7 +69,22 @@ export function SEO({ title, description, keywords, image }: SEOProps) {
     setMeta("name", "twitter:image", img);
 
     setLink("canonical", url);
-  }, [title, description, keywords, image, location.pathname]);
+
+    return () => {
+      if (noindex) {
+        const robots = document.head.querySelector(
+          'meta[name="robots"]'
+        );
+
+        if (previousRobots !== null &&
+            previousRobots !== undefined) {
+          robots?.setAttribute("content", previousRobots);
+        } else {
+          robots?.remove();
+        }
+      }
+    };
+  }, [title, description, keywords, image, noindex, location.pathname]);
 
   return null;
 }

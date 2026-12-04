@@ -131,7 +131,13 @@ const Dashboard = () => {
                         : "bg-yellow-100 text-yellow-700"
                     }`}
                   >
-                    {post.status === "published" ? "Pub." : "Rasc."}
+                    {post.status === "published"
+                      ? "Pub."
+                      : post.status === "unlisted"
+                      ? "Não listado"
+                      : post.status === "archived"
+                      ? "Arq."
+                      : "Rasc."}
                   </span>
                 </Link>
               ))}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Plus, Search, Edit, Trash2, Eye } from "lucide-react";
+import { Plus, Search, Edit, Trash2, Eye, Copy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
@@ -133,16 +133,55 @@ const Posts = () => {
                             ? "bg-green-100 text-green-700"
                             : post.status === "draft"
                             ? "bg-yellow-100 text-yellow-700"
+                            : post.status === "unlisted"
+                            ? "bg-blue-100 text-blue-700"
                             : "bg-gray-100 text-gray-700"
                         }`}
                       >
-                        {post.status === "published" ? "Publicado" : post.status === "draft" ? "Rascunho" : "Arquivado"}
+                        {post.status === "published" ? "Publicado" : post.status === "draft" ? "Rascunho" : post.status === "unlisted" ? "Não listado" : "Arquivado"}
                       </span>
                     </TableCell>
                     <TableCell>{post.views}</TableCell>
                     <TableCell>{new Date(post.created_at).toLocaleDateString("pt-BR")}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1">
+                        
+                            <Button
+                              disabled={!["published", "unlisted"].includes(post.status)}
+                              variant="ghost"
+                              size="icon"
+                              title="Visualizar matéria"
+                              aria-label="Visualizar matéria"
+                              onClick={() => window.open(
+                                `/blog/${encodeURIComponent(post.slug)}`,
+                                "_blank",
+                                "noopener,noreferrer"
+                              )}
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+
+                            <Button
+                              disabled={!["published", "unlisted"].includes(post.status)}
+                              variant="ghost"
+                              size="icon"
+                              title="Copiar link público"
+                              aria-label="Copiar link público"
+                              onClick={async () => {
+                                try {
+                                  await navigator.clipboard.writeText(
+                                    `https://digitaletextil.com.br/blog/${encodeURIComponent(post.slug)}`
+                                  );
+                                  toast.success("Link copiado!");
+                                } catch {
+                                  toast.error("Não foi possível copiar.");
+                                }
+                              }}
+                            >
+                              <Copy className="h-4 w-4" />
+                            </Button>
+                          
+
                         <Button
                           variant="ghost"
                           size="icon"

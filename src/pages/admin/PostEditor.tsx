@@ -33,6 +33,11 @@ const PostEditor = () => {
   const isNew = id === "new";
 
   const [loading, setLoading] = useState(false);
+  const [savedPost, setSavedPost] = useState<{
+    slug: string;
+    status: string;
+    published_at: string | null;
+  } | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [activeTab, setActiveTab] = useState<string>("editor");
   const [form, setForm] = useState({
@@ -50,6 +55,7 @@ const PostEditor = () => {
 
   useEffect(() => {
     fetchCategories();
+    setSavedPost(null);
     if (!isNew && id) {
       fetchPost(id);
     }
@@ -71,6 +77,12 @@ const PostEditor = () => {
       toast.error("Post não encontrado");
       navigate("/admin/posts");
     } else {
+      setSavedPost({
+        slug: data.slug || "",
+        status: data.status || "draft",
+        published_at: data.published_at || null,
+      });
+
       setForm({
         title: data.title || "",
         slug: data.slug || "",
@@ -111,7 +123,11 @@ const PostEditor = () => {
       ...form,
       category_id: form.category_id || null,
       author_id: user?.id,
-      published_at: form.status === "published" ? new Date().toISOString() : null,
+      published_at:
+        savedPost?.published_at ||
+        (form.status === "published"
+          ? new Date().toISOString()
+          : null),
     };
 
     let error;
@@ -143,11 +159,16 @@ const PostEditor = () => {
             Voltar
           </Button>
           <div className="flex-1" />
-          {!isNew && form.status === "published" && (
+          {!isNew && savedPost &&
+            ["published", "unlisted"].includes(savedPost.status) && (
             <Button
               type="button"
               variant="outline"
-              onClick={() => window.open(`/blog/${form.slug}`, "_blank")}
+              onClick={() => window.open(
+                `/blog/${encodeURIComponent(savedPost!.slug)}`,
+                "_blank",
+                "noopener,noreferrer"
+              )}
             >
               <Eye className="h-4 w-4 mr-2" />
               Visualizar
@@ -295,11 +316,80 @@ const PostEditor = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="draft">Rascunho</SelectItem>
+                    <SelectItem value="unlisted">Não listado</SelectItem>
                     <SelectItem value="published">Publicado</SelectItem>
                     <SelectItem value="archived">Arquivado</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
+
+              {form.status === "unlisted" && (
+                <div className="rounded-lg bg-muted p-3 text-sm">
+                  A matéria ficará disponível pelo link público,
+                  mas não aparecerá na listagem do Blog.
+                </div>
+              )}
+
+              {savedPost &&
+                ["published", "unlisted"].includes(savedPost.status) && (
+                <div className="space-y-3 border border-border rounded-xl p-4">
+                  <Label>Link público da matéria</Label>
+
+                  <Input
+                    readOnly
+                    value={`https://digitaletextil.com.br/blog/${encodeURIComponent(savedPost.slug)}`}
+                    className="text-xs"
+                  />
+
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(
+                            `https://digitaletextil.com.br/blog/${encodeURIComponent(savedPost.slug)}`
+                          );
+                          toast.success("Link copiado!");
+                        } catch {
+                          toast.error("Não foi possível copiar o link.");
+                        }
+                      }}
+                    >
+                      Copiar link
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => window.open(
+                        `/blog/${encodeURIComponent(savedPost.slug)}`,
+                        "_blank",
+                        "noopener,noreferrer"
+                      )}
+                    >
+                      Visualizar
+                    </Button>
+                  </div>
+
+                  {savedPost.status === "unlisted" && (
+                    <p className="text-xs text-muted-foreground">
+                      Disponível somente pelo endereço direto,
+                      fora da listagem do Blog.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {form.status === "unlisted" &&
+                !savedPost?.published_at &&
+                savedPost?.status !== "unlisted" && (
+                <p className="text-xs text-muted-foreground">
+                  Salve a matéria para ativar seu link público.
+                </p>
+              )}
 
               <div className="space-y-2">
                 <Label htmlFor="category">Categoria</Label>

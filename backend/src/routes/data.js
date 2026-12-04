@@ -510,6 +510,69 @@ async function allRows(
   );
 }
 
+
+// Public blog article: published or explicitly unlisted.
+// Never returns administrative observations or legacy JSON.
+router.get("/blog-post/:slug", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+
+  const slug = req.params.slug;
+
+  if (typeof slug !== "string" || !slug || slug.length > 191) {
+    return res.status(400).json({ error: "invalid_slug" });
+  }
+
+  try {
+    const [rows] = await db.execute(`
+      SELECT
+        p.id, p.title, p.slug, p.content, p.excerpt,
+        p.featured_image, p.published_at, p.created_at,
+        p.updated_at, p.author_id, p.meta_description,
+        p.meta_title, p.views, p.status,
+        c.id AS category_id,
+        c.name AS category_name,
+        c.slug AS category_slug
+      FROM blog_posts p
+      LEFT JOIN blog_categories c ON c.id = p.category_id
+      WHERE p.slug = ?
+        AND p.status IN ('published', 'unlisted')
+      LIMIT 2
+    `, [slug]);
+
+    if (rows.length !== 1) {
+      res.set("X-Robots-Tag", "noindex");
+      return res.status(404).json({ error: "post_not_found" });
+    }
+
+    const {
+      category_id,
+      category_name,
+      category_slug,
+      ...post
+    } = rows[0];
+
+    if (post.status === "unlisted") {
+      res.set("X-Robots-Tag", "noindex");
+    }
+
+    return res.json({
+      data: {
+        ...post,
+        category: category_id ? {
+          id: category_id,
+          name: category_name,
+          slug: category_slug
+        } : null
+      },
+      error: null
+    });
+
+  } catch (error) {
+    console.error("PUBLIC_BLOG_POST", error.code || error.message);
+    return res.status(500).json({ error: "blog_query_failed" });
+  }
+});
+
 // Public blog view counter: only an atomic increment on published posts.
 router.post("/blog-view", async (req, res) => {
   res.set("Cache-Control", "no-store");
@@ -519,7 +582,7 @@ router.post("/blog-view", async (req, res) => {
   }
   try {
     const [result] = await db.execute(
-      "UPDATE blog_posts SET views = COALESCE(views, 0) + 1 WHERE id = ? AND status = 'published'",
+      "UPDATE blog_posts SET views = COALESCE(views, 0) + 1 WHERE id = ? AND status IN ('published', 'unlisted')",
       [id]
     );
     if (!result.affectedRows) return res.status(404).json({ error: "post_not_found" });
@@ -571,6 +634,16 @@ router.post(
           table
         );
 
+      if (table === "blog_posts" &&
+          operation !== "select" &&
+          !auth(req)) {
+        return res.status(401).json({
+          data: null,
+          error: { message: "unauthorized" }
+        });
+      }
+
+
       if (
         [
           "update",
@@ -601,6 +674,34 @@ router.post(
           await allRows(
             table
           );
+
+        if (table === "blog_posts" && !auth(req)) {
+          const publicFields = [
+            "id", "title", "slug", "content", "excerpt",
+            "featured_image", "published_at", "created_at",
+            "updated_at", "author_id", "category_id",
+            "meta_title", "meta_description", "views",
+            "status"
+          ];
+
+          rows = rows
+            .filter(row => row.status === "published")
+            .map(row => {
+              const result = Object.fromEntries(
+                publicFields
+                  .filter(key => key in row)
+                  .map(key => [key, row[key]])
+              );
+
+              result.category = row.category ? {
+                id: row.category.id,
+                name: row.category.name,
+                slug: row.category.slug
+              } : null;
+
+              return result;
+            });
+        }
 
         rows =
           rows.filter(

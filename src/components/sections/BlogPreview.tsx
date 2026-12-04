@@ -65,7 +65,7 @@ export function BlogPreview() {
         </motion.div>
 
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 md:gap-8">
             {[1, 2, 3].map((i) => (
               <div key={i} className="bg-card rounded-xl overflow-hidden">
                 <Skeleton className="h-40 md:h-56 w-full" />
@@ -79,7 +79,7 @@ export function BlogPreview() {
             ))}
           </div>
         ) : posts.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 md:gap-8">
             {posts.map((post, index) => (
               <motion.article
                 key={post.id}
@@ -112,14 +112,6 @@ export function BlogPreview() {
                           {post.category.name}
                         </span>
                       )}
-
-                      {/* Overlay with Read More - Desktop Only */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 hidden md:flex items-end justify-center pb-6">
-                        <span className="flex items-center gap-2 text-white font-semibold px-6 py-2 bg-accent rounded-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                          {t("blog.readMore")}
-                          <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                        </span>
-                      </div>
                     </div>
 
                     {/* Content */}
@@ -142,10 +134,10 @@ export function BlogPreview() {
                         </p>
                       )}
 
-                      {/* Arrow indicator - Desktop Only */}
-                      <div className="hidden md:flex mt-4 items-center gap-2 text-accent font-medium opacity-0 group-hover:opacity-100 transform translate-x-[-10px] group-hover:translate-x-0 transition-all duration-300">
-                        <span className="text-sm">Continuar lendo</span>
-                        <ArrowRight className="h-4 w-4" />
+                      {/* Ler mais - sempre visivel */}
+                      <div className="flex mt-4 items-center gap-2 text-accent font-semibold">
+                        <span className="text-sm">{t("blog.readMore")}</span>
+                        <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                       </div>
                     </div>
                   </div>

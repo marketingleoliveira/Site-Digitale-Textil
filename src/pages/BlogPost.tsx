@@ -14,6 +14,7 @@ import { SEO } from "@/components/SEO";
 import { JsonLd, PUBLISHER_JSONLD, buildBreadcrumbJsonLd } from "@/components/JsonLd";
 
 interface Post {
+  status: string;
   id: string;
   title: string;
   slug: string;
@@ -58,27 +59,28 @@ const BlogPost = () => {
       setLoading(true);
       
       // Fetch the main post
-      const { data: postData, error: postError } = await supabase
-        .from("blog_posts")
-        .select(`
-          id,
-          title,
-          slug,
-          content,
-          excerpt,
-          featured_image,
-          published_at,
-          created_at,
-          updated_at,
-          author_id,
-          meta_description,
-          meta_title,
-          views,
-          category:blog_categories(id, name, slug)
-        `)
-        .eq("slug", slug)
-        .eq("status", "published")
-        .single();
+      setPost(null);
+      setRelatedPosts([]);
+      setAuthorName("Digitale Têxtil");
+
+      let postData: Post | null = null;
+      let postError = false;
+
+      try {
+        const response = await fetch(
+          `/api/data/blog-post/${encodeURIComponent(slug)}`,
+          { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+          postError = true;
+        } else {
+          const result = await response.json();
+          postData = result.data || null;
+        }
+      } catch {
+        postError = true;
+      }
 
       if (postError || !postData) {
         setLoading(false);
@@ -232,6 +234,15 @@ const BlogPost = () => {
             <p className="text-muted-foreground mb-8">
               {t("blog.postNotFoundDesc")}
             </p>
+
+            <Link
+                  to="/blog"
+                  data-blog-back="true"
+                  className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-[#1e3565] hover:underline transition-colors"
+                >
+                  <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Voltar ao Blog
+                </Link>
             
           </div>
         </main>
@@ -248,6 +259,7 @@ const BlogPost = () => {
         description={(post.excerpt || post.title).slice(0, 160)}
         keywords={`${post.title}, ${post.category?.name || "blog têxtil"}, blog Digitale Têxtil, tecidos, moda fitness, moda praia`}
         image={post.featured_image || undefined}
+        noindex={post.status === "unlisted"}
       />
       <JsonLd
         id={`blogposting-${post.slug}`}
@@ -295,12 +307,17 @@ const BlogPost = () => {
               className="max-w-4xl mx-auto"
             >
               {/* Breadcrumb */}
-              <nav className="flex items-center gap-2 text-sm text-white/60 mb-6">
+              <nav className="flex items-center gap-1.5 sm:gap-2 min-w-0 text-xs sm:text-sm text-white/60 mb-6 [&>svg]:shrink-0">
                 <Link to="/" className="hover:text-white transition-colors">
                   Home
                 </Link>
                 <ChevronRight className="h-4 w-4" />
-                
+                <Link
+                  to="/blog"
+                  className="shrink-0 hover:text-white transition-colors"
+                >
+                  Blog
+                </Link>
                 <ChevronRight className="h-4 w-4" />
                 <span className="text-white/80 truncate max-w-[200px]">
                   {post.title}
@@ -323,22 +340,7 @@ const BlogPost = () => {
                 {post.title}
               </h1>
 
-              {/* Meta Info */}
-              <div className="flex flex-wrap items-center gap-4 text-white/70 text-sm">
-                <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4" />
-                  <span>{formatDate(post.published_at || post.created_at)}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4" />
-                  <span>{estimateReadTime(post.content)} min {t("blog.readTime")}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <User className="h-4 w-4" />
-                  <span>Digitale Têxtil</span>
-                </div>
-              </div>
-            </motion.div>
+              </motion.div>
           </div>
         </section>
 
@@ -360,12 +362,42 @@ const BlogPost = () => {
           </div>
         )}
 
+        {/* BLOG_METADATA_BELOW_COVER */}
+        <div className="container mx-auto px-6 mt-5 md:mt-6">
+          <div className="max-w-4xl mx-auto">
+            {/* Meta Info */}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-muted-foreground text-xs md:text-sm">
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-3.5 w-3.5 shrink-0" />
+                  {post.status === "published" && (
+                    <span>{formatDate(post.published_at || post.created_at)}</span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock className="h-3.5 w-3.5 shrink-0" />
+                  <span>{estimateReadTime(post.content)} min {t("blog.readTime")}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <User className="h-3.5 w-3.5 shrink-0" />
+                  <span>Digitale Têxtil</span>
+                </div>
+              </div>
+          </div>
+        </div>
+
         {/* Content */}
         <section className="py-12 md:py-16">
           <div className="container mx-auto px-6">
             <div className="max-w-3xl mx-auto">
-              <div className="flex justify-between items-center mb-8">
-                
+              <div className="flex flex-wrap justify-between items-center gap-3 mb-8">
+                <Link
+                  to="/blog"
+                  data-blog-back="true"
+                  className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-[#1e3565] hover:underline transition-colors"
+                >
+                  <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Voltar ao Blog
+                </Link>
                 <Button variant="outline" size="sm" onClick={handleShare}>
                   <Share2 className="mr-2 h-4 w-4" />
                   {t("blog.share")}
@@ -380,6 +412,17 @@ const BlogPost = () => {
                 data-digitale-mobile-reader="true"
                 dangerouslySetInnerHTML={{ __html: processContent(post.content) }}
               />
+
+              <div className="mt-10 pt-6 border-t border-border">
+                <Link
+                  to="/blog"
+                  data-blog-back="true"
+                  className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-[#1e3565] hover:underline transition-colors"
+                >
+                  <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Voltar ao Blog
+                </Link>
+              </div>
             </div>
           </div>
         </section>

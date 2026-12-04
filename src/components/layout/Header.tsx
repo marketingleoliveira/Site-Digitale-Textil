@@ -36,8 +36,14 @@ export function Header() {
     { name: t("nav.prints"), href: "/estampas" },
 
     { name: t("nav.careers"), href: "/trabalhe-conosco" },
-    { name: "RADAR DIGITALE", href: "/radar-digitale" },
-    { name: t("nav.blog"), href: "/blog" },
+    {
+      name: "RADAR DIGITALE",
+      href: "/blog",
+      children: [
+        { name: "Radar Digitale", href: "/radar-digitale" },
+        { name: "Blog", href: "/blog" },
+      ],
+    },
   ];
 
   useEffect(() => {
@@ -120,7 +126,11 @@ export function Header() {
                   >
                     <button
                       className={`px-4 py-2 text-sm font-medium transition-colors flex items-center gap-1 ${
-                        location.pathname === item.href || item.children.some(c => location.pathname === c.href)
+                        location.pathname === item.href || item.children.some(c =>
+                          location.pathname === c.href ||
+                          (c.href === "/blog" &&
+                            location.pathname.startsWith("/blog/"))
+                        )
                           ? "text-accent"
                           : "text-foreground hover:text-accent"
                       }`}
@@ -138,7 +148,9 @@ export function Header() {
                                 key={child.name}
                                 to={child.href}
                                 className={`block px-4 py-2 text-sm transition-colors ${
-                                  location.pathname === child.href
+                                  (location.pathname === child.href ||
+                                    (child.href === "/blog" &&
+                                      location.pathname.startsWith("/blog/")))
                                     ? "text-accent bg-accent/5"
                                     : "text-foreground hover:text-accent hover:bg-accent/5"
                                 }`}
@@ -225,7 +237,11 @@ export function Header() {
                       <button
                         onClick={() => setOpenSubmenu(openSubmenu === item.name ? null : item.name)}
                         className={`flex items-center justify-between w-full py-3 font-medium border-b border-border/50 ${
-                          location.pathname === item.href || item.children.some(c => location.pathname === c.href)
+                          location.pathname === item.href || item.children.some(c =>
+                          location.pathname === c.href ||
+                          (c.href === "/blog" &&
+                            location.pathname.startsWith("/blog/"))
+                        )
                             ? "text-accent"
                             : "text-foreground"
                         }`}
@@ -244,7 +260,9 @@ export function Header() {
                                 to={child.href}
                                 onClick={() => setIsMobileMenuOpen(false)}
                                 className={`block py-2.5 pl-6 text-sm border-b border-border/30 ${
-                                  location.pathname === child.href ? "text-accent" : "text-foreground"
+                                  (location.pathname === child.href ||
+                                    (child.href === "/blog" &&
+                                      location.pathname.startsWith("/blog/"))) ? "text-accent" : "text-foreground"
                                 }`}
                               >
                                 {child.name}
