@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { readBlogOrder, sortBlogEntries } from "@/lib/blogDisplayOrder";
 import { SEO } from "@/components/SEO";
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, ListFilter } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/layout/Header";
@@ -22,6 +24,8 @@ const Blog = () => {
   const { t, language } = useLanguage();
 
   const [posts, setPosts] = useState<Post[]>([]);
+  const [siteOrder, setSiteOrder] = useState<string[]>([]);
+  const [sortMode, setSortMode] = useState<"site" | "recent">("site");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -31,18 +35,21 @@ const Blog = () => {
       noDate: "Data de publicação não informada",
       error: "Não foi possível carregar as matérias.",
       retry: "Tentar novamente",
+      sort: "Ordenar por", siteOrder: "Ordem do site", recent: "Mais recentes",
     },
     es: {
       published: "Publicado el",
       noDate: "Fecha de publicación no disponible",
       error: "No se pudieron cargar los artículos.",
       retry: "Intentar nuevamente",
+      sort: "Ordenar por", siteOrder: "Orden del sitio", recent: "Más recientes",
     },
     en: {
       published: "Published on",
       noDate: "Publication date unavailable",
       error: "Unable to load articles.",
       retry: "Try again",
+      sort: "Sort by", siteOrder: "Site order", recent: "Most recent",
     },
   };
 
@@ -53,6 +60,7 @@ const Blog = () => {
     setError(false);
 
     try {
+      const orderRequest = readBlogOrder().catch(() => null);
       const { data, error: queryError } = await supabase
         .from("blog_posts")
         .select(
@@ -63,19 +71,9 @@ const Blog = () => {
 
       if (queryError) throw queryError;
 
-      const ordered = [...(data || [])].sort((a, b) => {
-        const dateA = a.published_at
-          ? new Date(a.published_at).getTime()
-          : 0;
-
-        const dateB = b.published_at
-          ? new Date(b.published_at).getTime()
-          : 0;
-
-        return dateB - dateA;
-      });
-
-      setPosts(ordered);
+      const order = await orderRequest;
+      setSiteOrder(order?.ids ?? []);
+      setPosts(data || []);
     } catch {
       setPosts([]);
       setError(true);
@@ -87,6 +85,8 @@ const Blog = () => {
   useEffect(() => {
     void fetchPosts();
   }, []);
+
+  const orderedPosts = sortBlogEntries(posts, sortMode === "site" ? siteOrder : []);
 
   const formatDate = (date: string) => {
     const parsed = new Date(date);
@@ -135,6 +135,24 @@ const Blog = () => {
         <section className="pb-16 md:pb-20">
           <div className="container mx-auto px-4 md:px-6">
 
+            {!loading && !error && posts.length > 1 && (
+              <div className="mb-4 flex flex-wrap items-center justify-end gap-2.5 text-sm sm:mb-5">
+                <label htmlFor="blog-sort" className="text-muted-foreground">{copy.sort}</label>
+                <Select value={sortMode} onValueChange={(value) => {
+                  if (value === "site" || value === "recent") setSortMode(value);
+                }}>
+                  <SelectTrigger id="blog-sort" className="h-9 w-auto min-w-40 gap-2 rounded-lg bg-background">
+                    <ListFilter aria-hidden="true" className="h-4 w-4 text-accent" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent align="end">
+                    <SelectItem value="site">{copy.siteOrder}</SelectItem>
+                    <SelectItem value="recent">{copy.recent}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
             {loading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-x-6 gap-y-8">
                 {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -168,7 +186,7 @@ const Blog = () => {
             ) : posts.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-x-6 gap-y-8">
 
-                {posts.map((post, index) => (
+                {orderedPosts.map((post, index) => (
                   <motion.article
                     key={post.id}
                     initial={{ opacity: 0, y: 12 }}

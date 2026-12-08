@@ -24,6 +24,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { BlogOrderDialog } from "@/components/admin/BlogOrderDialog";
 import { toast } from "sonner";
 
 interface Post {
@@ -89,10 +90,13 @@ const Posts = () => {
               className="pl-10"
             />
           </div>
-          <Button onClick={() => navigate("/admin/posts/new")}>
-            <Plus className="h-4 w-4 mr-2" />
-            Novo Post
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <BlogOrderDialog />
+            <Button onClick={() => navigate("/admin/posts/new")}>
+              <Plus className="h-4 w-4 mr-2" />
+              Novo Post
+            </Button>
+          </div>
         </div>
 
         {/* Table */}

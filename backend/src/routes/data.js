@@ -1,4 +1,6 @@
 import express from "express";
+import { requireAuth } from "../middleware/auth.js";
+import { createBlogDisplayOrderRouter } from "./blog-display-order.js";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 
@@ -7,6 +9,7 @@ import { config } from "../config.js";
 
 const router =
   express.Router();
+router.use(createBlogDisplayOrderRouter(db, requireAuth));
 
 function validIdentifier(value) {
   return /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
