@@ -219,10 +219,10 @@ const App = () => (
               <Route path="/admin" element={<ProtectedRoute requireAdmin><Dashboard /></ProtectedRoute>} />
               <Route path="/admin/carousel" element={<ProtectedRoute requireAdmin><Carousel /></ProtectedRoute>} />
               <Route path="/admin/fabrics" element={<ProtectedRoute requireAdmin><AdminFabrics /></ProtectedRoute>} />
-              <Route path="/admin/fabric-leads" element={<ProtectedRoute allowedRoles={["sdr","vendedor"]}><FabricLeads /></ProtectedRoute>} />
-              <Route path="/admin/agente-crm" element={<ProtectedRoute requireAdmin><AgenteCRM /></ProtectedRoute>} />
-              <Route path="/admin/agente-vendedor" element={<ProtectedRoute requireAdmin><AgenteVendedor /></ProtectedRoute>} />
-              <Route path="/admin/agente-leads" element={<ProtectedRoute requireAdmin><AgenteLeads /></ProtectedRoute>} />
+              <Route path="/admin/fabric-leads" element={<ProtectedRoute privateModule><FabricLeads /></ProtectedRoute>} />
+              <Route path="/admin/agente-crm" element={<ProtectedRoute privateModule><AgenteCRM /></ProtectedRoute>} />
+              <Route path="/admin/agente-vendedor" element={<ProtectedRoute privateModule><AgenteVendedor /></ProtectedRoute>} />
+              <Route path="/admin/agente-leads" element={<ProtectedRoute privateModule><AgenteLeads /></ProtectedRoute>} />
               <Route path="/admin/testimonials" element={<ProtectedRoute requireAdmin><AdminTestimonials /></ProtectedRoute>} />
               <Route path="/admin/job-openings" element={<ProtectedRoute requireAdmin><JobOpenings /></ProtectedRoute>} />
               <Route path="/admin/job-applications" element={<ProtectedRoute requireAdmin><JobApplications /></ProtectedRoute>} />
@@ -238,10 +238,10 @@ const App = () => (
               <Route path="/admin/print-categories" element={<ProtectedRoute requireAdmin><PrintCategories /></ProtectedRoute>} />
               <Route path="/admin/segments" element={<ProtectedRoute requireAdmin><SegmentsAdmin /></ProtectedRoute>} />
               <Route path="/admin/technologies" element={<ProtectedRoute requireAdmin><AdminTechnologies /></ProtectedRoute>} />
-              <Route path="/admin/radar" element={<ProtectedRoute requireAdmin><RadarAdmin /></ProtectedRoute>} />
-              <Route path="/admin/radar/sugestoes" element={<ProtectedRoute requireAdmin><RadarTopicSuggestions /></ProtectedRoute>} />
+              <Route path="/admin/radar" element={<ProtectedRoute privateModule><RadarAdmin /></ProtectedRoute>} />
+              <Route path="/admin/radar/sugestoes" element={<ProtectedRoute privateModule><RadarTopicSuggestions /></ProtectedRoute>} />
               <Route path="/admin/tracking-pixel" element={<ProtectedRoute requireAdmin><TrackingPixelAdmin /></ProtectedRoute>} />
-              <Route path="/admin/prospeccao-ia" element={<ProtectedRoute requireAdmin><ProspeccaoIA /></ProtectedRoute>} />
+              <Route path="/admin/prospeccao-ia" element={<ProtectedRoute privateModule><ProspeccaoIA /></ProtectedRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>

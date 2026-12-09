@@ -16,6 +16,7 @@ import {
   Palette,
   Bot,
 } from "lucide-react";
+import { canAccessPrivateAdminModules, isPrivateAdminModule } from "@/lib/privateAdminModules";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -87,6 +88,7 @@ export function AdminLayout({ children, title }: AdminLayoutProps) {
   };
 
   const filterByRole = (it: MenuItem) => {
+    if (it.label === "LEADS" || isPrivateAdminModule(it.href)) return canAccessPrivateAdminModules(user?.email);
     if (isAdmin) return true;
     if (it.adminOnly) return false;
     if (it.allowedRoles && role) return it.allowedRoles.includes(role);

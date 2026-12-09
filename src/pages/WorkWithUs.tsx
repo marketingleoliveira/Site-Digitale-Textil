@@ -55,16 +55,11 @@ const WorkWithUs = () => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.type !== "application/pdf") {
+      if (!/\.pdf$/i.test(file.name)) {
+        e.target.value = "";
+        setSelectedFile(null);
         toast({
           title: t("careers.form.invalidFormat"),
-          variant: "destructive",
-        });
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        toast({
-          title: t("careers.form.fileTooLarge"),
           variant: "destructive",
         });
         return;
@@ -90,13 +85,14 @@ const WorkWithUs = () => {
 
     try {
       const fileName = `${Date.now()}_${selectedFile.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
-      const { error: uploadError } = await supabase.storage
+      const { data: uploaded, error: uploadError } = await supabase.storage
         .from("resumes")
         .upload(fileName, selectedFile);
 
       if (uploadError) throw uploadError;
 
-      const resumeUrl = `resumes/${fileName}`;
+      if (!uploaded?.path) throw new Error("upload_failed");
+      const resumeUrl = `resumes/${uploaded.path}`;
 
       const { error: insertError } = await supabase
         .from("job_applications")

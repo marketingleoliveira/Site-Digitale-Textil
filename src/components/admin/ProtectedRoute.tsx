@@ -1,14 +1,18 @@
 import { Navigate } from "react-router-dom";
+import { canAccessPrivateAdminModules } from "@/lib/privateAdminModules";
 import { useAuth } from "@/hooks/useAuth";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
   requireAdmin?: boolean;
+  privateModule?: boolean;
   allowedRoles?: string[];
 }
 
-export function ProtectedRoute({ children, requireAdmin = false, allowedRoles }: ProtectedRouteProps) {
+export function ProtectedRoute({ children, requireAdmin = false, allowedRoles, privateModule = false }: ProtectedRouteProps) {
   const { user, loading, isAdmin, isEditor, role, reconnecting } = useAuth();
+
+  const fallback = isAdmin ? "/admin" : (role === "sdr" || role === "vendedor") ? "/admin/contacts" : "/";
 
   if (loading) {
     return (
@@ -25,16 +29,20 @@ export function ProtectedRoute({ children, requireAdmin = false, allowedRoles }:
     return <Navigate to="/admin/login" replace />;
   }
 
+  if (privateModule) {
+    return canAccessPrivateAdminModules(user.email) ? <>{children}</> : <Navigate to={fallback} replace />;
+  }
+
   if (!isAdmin && !isEditor) {
     return <Navigate to="/" replace />;
   }
 
   if (requireAdmin && !isAdmin) {
-    return <Navigate to="/admin/fabric-leads" replace />;
+    return <Navigate to={fallback} replace />;
   }
 
   if (allowedRoles && !isAdmin && (!role || !allowedRoles.includes(role))) {
-    return <Navigate to="/admin/fabric-leads" replace />;
+    return <Navigate to={fallback} replace />;
   }
 
   return <>{children}</>;

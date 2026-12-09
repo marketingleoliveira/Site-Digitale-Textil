@@ -301,6 +301,40 @@ function singleUpload(
 }
 
 
+// Public careers upload: isolated from administrative storage.
+const resumeUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, temporaryUploadPath),
+    filename: (_req, _file, cb) => cb(null, crypto.randomUUID() + ".pdf")
+  }),
+  limits: { files: 1, fields: 1, parts: 3 }
+}).single("file");
+
+router.post("/resumes/upload", (req, res) => {
+  resumeUpload(req, res, async error => {
+    const fail = async (status, message) => {
+      await removeTemporaryFile(req.file);
+      return res.status(status).json({ data: null, error: { message } });
+    };
+    if (error) return fail(400, "Arquivo inválido.");
+    try {
+      if (!req.file || !/\.pdf$/i.test(req.file.originalname)) return fail(400, "Envie um PDF válido.");
+      const handle = await fs.open(req.file.path, "r");
+      const header = Buffer.alloc(5);
+      try { await handle.read(header, 0, 5, 0); } finally { await handle.close(); }
+      if (header.toString() !== "%PDF-") return fail(400, "Envie um PDF válido.");
+      const name = crypto.randomUUID() + ".pdf";
+      const folder = path.join(config.uploadsPath, "resumes");
+      await fs.mkdir(folder, { recursive: true });
+      await moveFile(req.file.path, path.join(folder, name));
+      return res.json({ data: { path: name, fullPath: "resumes/" + name, size: req.file.size, mimetype: "application/pdf" }, error: null });
+    } catch (err) {
+      console.error("RESUME UPLOAD:", err.code || err.message);
+      return fail(500, "Não foi possível anexar o currículo.");
+    }
+  });
+});
+
 router.post(
   "/:bucket/upload",
   singleUpload,
@@ -619,6 +653,10 @@ router.get(
           req.params.bucket
         );
 
+
+      if (bucket === "resumes" && !authenticated(req)) {
+        return res.status(401).json({ data: null, error: { message: "unauthorized" } });
+      }
 
       const folder =
         safe(
